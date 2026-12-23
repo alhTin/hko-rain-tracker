@@ -269,7 +269,7 @@ function selectView(type, value, label) {
     var sat = new Date(sun);
     sat.setDate(sun.getDate() + 6);
     var weekOfMonth = Math.ceil(sat.getDate() / 7);
-    titleEl.textContent = "本週 (" + sat.getFullYear() + "年" + (sat.getMonth() + 1) + "月第" + weekOfMonth + "週)";
+    titleEl.textContent = "今週 (" + sat.getFullYear() + "年" + (sat.getMonth() + 1) + "月第" + weekOfMonth + "週)";
     main.appendChild(titleEl);
     main.appendChild(renderWeekBlock(sunStr, true));
   } else if (type === "week") {
