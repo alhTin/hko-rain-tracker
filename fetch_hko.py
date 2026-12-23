@@ -16,7 +16,7 @@ if os.path.exists(DATA_FILE):
 else:
     records = {}
 
-RAIN_ICONS = {53, 54, 60, 61, 62, 63, 64, 65}
+RAIN_ICONS = {53, 54, 62, 63, 64, 65}
 
 try:
     fnd_url = "https://" + "data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=fnd&lang=tc"
