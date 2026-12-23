@@ -1,0 +1,35 @@
+name: Daily HKO Rain Fetch
+
+on:
+  schedule:
+    # 每日 UTC 16:00 = 香港時間 00:00
+    - cron: '0 16 * * *'
+  workflow_dispatch: # 允許手動點擊測試執行
+
+permissions:
+  contents: write
+
+jobs:
+  update-weather:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Run HKO fetch script
+        run: python fetch_hko.py
+
+      - name: Commit and push updated data
+        run: |
+          git config --global user.name "HKO Bot"
+          git config --global user.email "bot@https://github.com"
+          git add data.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update HKO weather data" && git push)
