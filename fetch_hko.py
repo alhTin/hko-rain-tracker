@@ -42,7 +42,7 @@ except Exception as e:
 
 if today_str not in records:
     records[today_str] = {"prediction": pred_text, "actual": "待定", "accurate": None}
-else:
+elif records[today_str]["prediction"] == "待定":
     records[today_str]["prediction"] = pred_text
 
 # 2. 抓取昨日全日 24 小時實際雨量（讀取天文台官方「昨日天氣及輻射水平資料」）
