@@ -5,12 +5,11 @@ var WEEKDAYS = ["週日", "週一", "週二", "週三", "週四", "週五", "週
 var INTRO_PARAGRAPHS = [
   "本網站用作長期自動紀錄香港天文台每日降雨預測，並與實際結果作比對。",
   "系統於 2026 年 12 月 24 日正式啟動（並補入當週 12 月 20 日起之官方天氣稿紀錄）。每日香港時間 00:00 自動抓取天文台當日天氣預報（分為「有」或「無」雨），並於翌日 00:15 核對前一日實際有否錄得雨量，自動計算每週、每月及全年嘅預測準確度。",
-  "預測判定取決於天氣標記(Weather Icon)、降雨概率(PSR)及文字說明。天氣標記若為落雨或雷暴圖案(即編號53、54、62-65，說明為「間有陽光幾陣驟雨」、「短暫陽光有驟雨」、「微雨」、「雨」、「大雨」、「雷暴」)；或降雨概率為「中高」或「高」；或文字說明內提及「雨」或「雷暴」，則判定為預測「有雨」。",
-  "實際結果取決於天文台「昨日天氣及輻射水平資料」的「雨量」，大於 0毫米 或 「微量」則判定為實際有雨。",
-  "日常有感香港天文台預測恍如星座運程毫不準確，又似方唐鏡彈入彈出，特此設站紀錄自娛。天文台定下「九天預報」，然天有不測之風雲，要求九天前便即準確未免苛求，而我認為市民至少得為當日打算，諸如應該出門遊玩、出門應否帶傘等，故只以當日 00:00 預測作定案。",
-  { label: "參考資料：香港天文台 — ", text: "天氣標記", url: "https://www.hko.gov.hk/tc/textonly/explain/wxicon.htm" },
-  { label: "參考資料：香港天文台 — ", text: "昨日天氣及輻射水平資料", url: "https://hko.gov.hk" }
+  '預測判定取決於「<a href="https://www.hko.gov.hk/tc/textonly/explain/wxicon.htm" target="_blank" rel="noopener noreferrer" style="color: #ffffff; text-decoration: underline;">天氣標記</a>」(Weather Icon)、降雨概率(PSR)及文字說明。天氣標記若為落雨或雷暴圖案(即編號53、54、62-65，說明為「間有陽光幾陣驟雨」、「短暫陽光有驟雨」、「微雨」、「雨」、「大雨」、「雷暴」)；或降雨概率為「中高」或「高」；或文字說明內提及「雨」或「雷暴」，則判定為預測「有雨」。',
+  '實際結果取決於天文台「<a href="https://www.hko.gov.hk/tc/wxinfo/pastwx/ryeswx.htm" target="_blank" rel="noopener noreferrer" style="color: #ffffff; text-decoration: underline;">昨日天氣及輻射水平資料</a>」的「雨量」，大於 0毫米 或 「微量」則判定為實際有雨。',
+  "日常有感香港天文台預測恍如星座運程毫不準確，又似方唐鏡彈入彈出，特此設站紀錄自娛。天文台定下「九天預報」，然天有不測之風雲，要求九天前便即準確未免苛求，而我認為市民至少得為當日打算，諸如應該出門遊玩、出門應否帶傘等，故只以當日 00:00 預測作定案。"
 ];
+
 
 
 async function init() {
@@ -339,26 +338,14 @@ headerBar.className = "header-bar";
 var titleEl = document.createElement("div");
 titleEl.className = "period-title";
 headerBar.appendChild(titleEl);
-if (type === "intro") {
+  if (type === "intro") {
     titleEl.textContent = "關於本網站";
     main.appendChild(headerBar);
     var box = document.createElement("div");
     box.className = "intro-box";
-    INTRO_PARAGRAPHS.forEach(function(item) {
+    INTRO_PARAGRAPHS.forEach(function(html) {
       var p = document.createElement("p");
-      if (typeof item === "string") {
-        p.textContent = item;
-      } else {
-        p.appendChild(document.createTextNode(item.label || ""));
-        var a = document.createElement("a");
-        a.href = item.url;
-        a.textContent = item.text;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-        a.style.color = "#ffffff";
-        a.style.textDecoration = "underline";
-        p.appendChild(a);
-      }
+      p.innerHTML = html;
       box.appendChild(p);
     });
     main.appendChild(box);
