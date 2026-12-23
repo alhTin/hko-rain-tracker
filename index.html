@@ -14,20 +14,36 @@
       min-height: 100vh;
       font-size: 14px;
     }
+
+    /* 電腦版左側導航欄 */
     .sidebar {
       width: 240px;
       padding: 20px;
       flex-shrink: 0;
       user-select: none;
     }
+    .sidebar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+    }
     .site-title {
       font-size: 16px;
       font-weight: bold;
-      margin-bottom: 45px;
+    }
+    .menu-toggle {
+      display: none;
+      background: #1a1a1a;
+      color: #fff;
+      border: 1px solid #888;
+      padding: 5px 10px;
+      font-size: 13px;
+      cursor: pointer;
     }
     .nav-item {
       cursor: pointer;
-      padding: 4px 0;
+      padding: 5px 0;
       color: #ddd;
     }
     .nav-item:hover, .nav-item.active {
@@ -44,21 +60,47 @@
     .nav-list { padding-left: 14px; }
     .nav-list.collapsed { display: none; }
 
+    /* 右側主內容區 */
     .main {
       flex: 1;
-      padding: 80px 40px 40px 20px;
-      overflow-x: auto;
+      padding: 70px 40px 40px 20px;
+      min-width: 0;
     }
     .period-title {
-      font-size: 15px;
+      font-size: 16px;
+      font-weight: bold;
       margin-bottom: 24px;
     }
+
+    /* 簡介頁面樣式 */
+    .intro-box {
+      max-width: 680px;
+      line-height: 1.8;
+      color: #e0e0e0;
+      border: 1px solid #555;
+      padding: 22px;
+      background-color: #0a0a0a;
+    }
+    .intro-box p {
+      margin-bottom: 14px;
+    }
+    .intro-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* 表格區塊與橫向滑動容器 */
     .week-block {
       margin-bottom: 40px;
       max-width: 820px;
     }
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
     table {
       width: 100%;
+      min-width: 720px;
       border-collapse: collapse;
       table-layout: fixed;
       text-align: center;
@@ -66,13 +108,15 @@
     th, td {
       border: 1px solid #aaa;
       padding: 6px 4px;
-      height: 30px;
+      height: 32px;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
+    /* 首欄固定（手機左右掃時唔會走位） */
     th:first-child, td:first-child {
-      width: 105px;
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      width: 100px;
       text-align: left;
       padding-left: 8px;
       background-color: #000;
@@ -86,7 +130,8 @@
     }
     .cell-pending {
       background-color: #000;
-      color: #fff;
+      color: #aaa;
+      font-size: 12px;
     }
     .icon-ok {
       display: inline-block;
@@ -104,10 +149,11 @@
       font-size: 16px;
     }
 
+    /* 準確率方框 */
     .accuracy-wrapper {
       display: flex;
       justify-content: flex-end;
-      margin-top: 22px;
+      margin-top: 18px;
       max-width: 820px;
     }
     .accuracy-box {
@@ -122,27 +168,76 @@
     .accuracy-box div:first-child {
       border-right: 1px solid #aaa;
     }
+
+    /* 手機版自動切換（螢幕闊度小於 768px 時生效） */
+    @media (max-width: 768px) {
+      body {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        padding: 14px 16px;
+        border-bottom: 1px solid #444;
+      }
+      .sidebar-header {
+        margin-bottom: 0;
+      }
+      .menu-toggle {
+        display: block;
+      }
+      .nav-container {
+        display: none;
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 1px solid #333;
+      }
+      .nav-container.open {
+        display: block;
+      }
+      .main {
+        padding: 24px 16px 40px 16px;
+      }
+      .period-title {
+        margin-bottom: 16px;
+      }
+      .accuracy-wrapper {
+        justify-content: flex-start;
+      }
+      .accuracy-box {
+        width: 100%;
+      }
+      .accuracy-box div {
+        flex: 1;
+      }
+    }
   </style>
 </head>
 <body>
 
   <div class="sidebar">
-    <div class="site-title">香港天文台降雨預測紀錄</div>
-    <div class="nav-item" id="nav-today" onclick="selectView('today')">今日</div>
-
-    <div class="nav-group">
-      <div class="nav-header" onclick="toggleGroup('week-list', this)">按週顯示▼</div>
-      <div class="nav-list" id="week-list"></div>
+    <div class="sidebar-header">
+      <div class="site-title">香港天文台降雨預測紀錄</div>
+      <button class="menu-toggle" onclick="toggleMobileMenu()">☰ 選單</button>
     </div>
 
-    <div class="nav-group">
-      <div class="nav-header" onclick="toggleGroup('month-list', this)">按月顯示▼</div>
-      <div class="nav-list" id="month-list"></div>
-    </div>
+    <div class="nav-container" id="nav-container">
+      <div class="nav-item" id="nav-intro" onclick="selectView('intro')">簡介</div>
+      <div class="nav-item" id="nav-today" onclick="selectView('today')">今日</div>
 
-    <div class="nav-group">
-      <div class="nav-header" onclick="toggleGroup('year-list', this)">按年顯示▼</div>
-      <div class="nav-list" id="year-list"></div>
+      <div class="nav-group">
+        <div class="nav-header" onclick="toggleGroup('week-list', this)">按週顯示▼</div>
+        <div class="nav-list" id="week-list"></div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-header" onclick="toggleGroup('month-list', this)">按月顯示▼</div>
+        <div class="nav-list" id="month-list"></div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-header" onclick="toggleGroup('year-list', this)">按年顯示▼</div>
+        <div class="nav-list" id="year-list"></div>
+      </div>
     </div>
   </div>
 
