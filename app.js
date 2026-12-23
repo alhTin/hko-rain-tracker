@@ -62,6 +62,29 @@ function getRecordForDate(ds) {
   return { prediction: "待定", actual: "待定", accurate: null };
 }
 
+// 計算某週（以週日日期為準）屬於當月第幾週（第1至5週）
+function getMonthWeekLabel(sunStr) {
+  var sun = new Date(sunStr + "T00:00:00");
+  var sat = new Date(sun);
+  sat.setDate(sun.getDate() + 6);
+  var weekOfMonth = Math.ceil(sat.getDate() / 7);
+  return "第" + weekOfMonth + "週";
+}
+
+// 計算某週屬於當年（以週六所屬年份為準）第幾週（第1至52/53週）
+function getYearWeekLabel(sunStr) {
+  var sun = new Date(sunStr + "T00:00:00");
+  var sat = new Date(sun);
+  sat.setDate(sun.getDate() + 6);
+  var year = sat.getFullYear();
+  var jan1 = new Date(year, 0, 1);
+  var firstSun = new Date(jan1);
+  firstSun.setDate(jan1.getDate() - jan1.getDay());
+  var diffDays = Math.round((sun - firstSun) / 86400000);
+  var weekNum = Math.floor(diffDays / 7) + 1;
+  return "第" + weekNum + "週";
+}
+
 function buildSidebar() {
   var dates = Object.keys(rawData).sort();
   var todayStr = formatDate(new Date());
@@ -121,9 +144,7 @@ function buildSidebar() {
   });
 }
 
-function createAccuracyElement(labelText, rateText) {
-  var wrapper = document.createElement("div");
-  wrapper.className = "accuracy-wrapper";
+function createAccuracyBox(labelText, rateText) {
   var box = document.createElement("div");
   box.className = "accuracy-box";
   var left = document.createElement("div");
@@ -132,24 +153,73 @@ function createAccuracyElement(labelText, rateText) {
   right.textContent = rateText;
   box.appendChild(left);
   box.appendChild(right);
-  wrapper.appendChild(box);
+  return box;
+}
+
+function createAccuracyElement(labelText, rateText) {
+  var wrapper = document.createElement("div");
+  wrapper.className = "accuracy-wrapper";
+  wrapper.appendChild(createAccuracyBox(labelText, rateText));
   return wrapper;
 }
 
-function renderWeekBlock(sunStr, showWeekAccuracy) {
+function buildCellContent(td, val, isAcc, accVal) {
+  if (isAcc) {
+    if (accVal === true) {
+      var spanOk = document.createElement("span");
+      spanOk.className = "icon-ok";
+      spanOk.textContent = "✔";
+      td.appendChild(spanOk);
+    } else if (accVal === false) {
+      var spanNo = document.createElement("span");
+      spanNo.className = "icon-no";
+      spanNo.textContent = "✘";
+      td.appendChild(spanNo);
+    }
+  } else {
+    var isEmpty = (val === "待定" || val === "未開始紀錄");
+    td.className = isEmpty ? "cell-pending" : "cell-data";
+    td.title = val;
+    td.textContent = val;
+  }
+}
+
+function renderWeekBlock(sunStr, showWeekAccuracy, cornerLabel) {
   var sun = new Date(sunStr + "T00:00:00");
   var block = document.createElement("div");
   block.className = "week-block";
 
-  var scrollWrapper = document.createElement("div");
-  scrollWrapper.className = "table-scroll";
+  var daysData = [];
+  var validCount = 0;
+  var correctCount = 0;
 
-  var table = document.createElement("table");
-  var thead = document.createElement("thead");
-  var headRow = document.createElement("tr");
-  headRow.appendChild(document.createElement("th"));
+  for (var i = 0; i < 7; i++) {
+    var cur = new Date(sun);
+    cur.setDate(sun.getDate() + i);
+    var ds = formatDate(cur);
+    var rec = getRecordForDate(ds);
+    var dateLabel = WEEKDAYS[i] + "(" + (cur.getMonth() + 1) + "月" + cur.getDate() + "日)";
 
-  var tbody = document.createElement("tbody");
+    if (rec.accurate === true) {
+      validCount++;
+      correctCount++;
+    } else if (rec.accurate === false) {
+      validCount++;
+    }
+    daysData.push({ dateLabel: dateLabel, rec: rec });
+  }
+
+  // 1. 建立電腦版（橫向）表格
+  var dTable = document.createElement("table");
+  dTable.className = "desktop-table";
+
+  var dThead = document.createElement("thead");
+  var dHeadRow = document.createElement("tr");
+  var dCorner = document.createElement("th");
+  dCorner.textContent = cornerLabel || "";
+  dHeadRow.appendChild(dCorner);
+
+  var dTbody = document.createElement("tbody");
   var predRow = document.createElement("tr");
   var predLabel = document.createElement("td");
   predLabel.textContent = "天文台預測";
@@ -165,61 +235,73 @@ function renderWeekBlock(sunStr, showWeekAccuracy) {
   accLabel.textContent = "預測準確";
   accRow.appendChild(accLabel);
 
-  var validCount = 0;
-  var correctCount = 0;
-
-  for (var i = 0; i < 7; i++) {
-    var cur = new Date(sun);
-    cur.setDate(sun.getDate() + i);
-    var ds = formatDate(cur);
-    var rec = getRecordForDate(ds);
-    var dateLabel = WEEKDAYS[i] + "(" + (cur.getMonth() + 1) + "月" + cur.getDate() + "日)";
-
+  daysData.forEach(function(item) {
     var th = document.createElement("th");
-    th.title = dateLabel;
-    th.textContent = dateLabel;
-    headRow.appendChild(th);
+    th.title = item.dateLabel;
+    th.textContent = item.dateLabel;
+    dHeadRow.appendChild(th);
 
-    var isPredEmpty = (rec.prediction === "待定" || rec.prediction === "未開始紀錄");
     var tdPred = document.createElement("td");
-    tdPred.className = isPredEmpty ? "cell-pending" : "cell-data";
-    tdPred.title = rec.prediction;
-    tdPred.textContent = rec.prediction;
+    buildCellContent(tdPred, item.rec.prediction, false, null);
     predRow.appendChild(tdPred);
 
-    var isActEmpty = (rec.actual === "待定" || rec.actual === "未開始紀錄");
     var tdAct = document.createElement("td");
-    tdAct.className = isActEmpty ? "cell-pending" : "cell-data";
-    tdAct.title = rec.actual;
-    tdAct.textContent = rec.actual;
+    buildCellContent(tdAct, item.rec.actual, false, null);
     actRow.appendChild(tdAct);
 
     var tdAcc = document.createElement("td");
-    if (rec.accurate === true) {
-      var spanOk = document.createElement("span");
-      spanOk.className = "icon-ok";
-      spanOk.textContent = "✔";
-      tdAcc.appendChild(spanOk);
-      validCount++;
-      correctCount++;
-    } else if (rec.accurate === false) {
-      var spanNo = document.createElement("span");
-      spanNo.className = "icon-no";
-      spanNo.textContent = "✘";
-      tdAcc.appendChild(spanNo);
-      validCount++;
-    }
+    buildCellContent(tdAcc, null, true, item.rec.accurate);
     accRow.appendChild(tdAcc);
-  }
+  });
 
-  thead.appendChild(headRow);
-  tbody.appendChild(predRow);
-  tbody.appendChild(actRow);
-  tbody.appendChild(accRow);
-  table.appendChild(thead);
-  table.appendChild(tbody);
-  scrollWrapper.appendChild(table);
-  block.appendChild(scrollWrapper);
+  dThead.appendChild(dHeadRow);
+  dTbody.appendChild(predRow);
+  dTbody.appendChild(actRow);
+  dTbody.appendChild(accRow);
+  dTable.appendChild(dThead);
+  dTable.appendChild(dTbody);
+  block.appendChild(dTable);
+
+  // 2. 建立手機版（直向行列倒轉）表格
+  var mTable = document.createElement("table");
+  mTable.className = "mobile-table";
+
+  var mThead = document.createElement("thead");
+  var mHeadRow = document.createElement("tr");
+  var mCols = [cornerLabel || "", "天文台預測", "實際結果", "預測準確"];
+  mCols.forEach(function(colText) {
+    var th = document.createElement("th");
+    th.textContent = colText;
+    mHeadRow.appendChild(th);
+  });
+  mThead.appendChild(mHeadRow);
+
+  var mTbody = document.createElement("tbody");
+  daysData.forEach(function(item) {
+    var tr = document.createElement("tr");
+
+    var tdDate = document.createElement("td");
+    tdDate.textContent = item.dateLabel;
+    tr.appendChild(tdDate);
+
+    var tdPred = document.createElement("td");
+    buildCellContent(tdPred, item.rec.prediction, false, null);
+    tr.appendChild(tdPred);
+
+    var tdAct = document.createElement("td");
+    buildCellContent(tdAct, item.rec.actual, false, null);
+    tr.appendChild(tdAct);
+
+    var tdAcc = document.createElement("td");
+    buildCellContent(tdAcc, null, true, item.rec.accurate);
+    tr.appendChild(tdAcc);
+
+    mTbody.appendChild(tr);
+  });
+
+  mTable.appendChild(mThead);
+  mTable.appendChild(mTbody);
+  block.appendChild(mTable);
 
   if (showWeekAccuracy) {
     var rate = validCount > 0 ? ((correctCount / validCount) * 100).toFixed(2) + "%" : "0.00%";
@@ -247,50 +329,52 @@ function selectView(type, value, label) {
   var main = document.getElementById("main-content");
   main.innerHTML = "";
   var todayStr = formatDate(new Date());
-
-  var titleEl = document.createElement("div");
-  titleEl.className = "period-title";
-
-  if (type === "intro") {
-    titleEl.textContent = "關於本網站";
-    main.appendChild(titleEl);
-
-    var box = document.createElement("div");
-    box.className = "intro-box";
-    INTRO_PARAGRAPHS.forEach(function(text) {
-      var p = document.createElement("p");
-      p.textContent = text;
-      box.appendChild(p);
-    });
-    main.appendChild(box);
-  } else if (type === "today") {
-    var sun = getSunday(todayStr);
-    var sunStr = formatDate(sun);
-    var sat = new Date(sun);
-    sat.setDate(sun.getDate() + 6);
-    var weekOfMonth = Math.ceil(sat.getDate() / 7);
-    titleEl.textContent = "今週 (" + sat.getFullYear() + "年" + (sat.getMonth() + 1) + "月第" + weekOfMonth + "週)";
-    main.appendChild(titleEl);
-    main.appendChild(renderWeekBlock(sunStr, true));
-  } else if (type === "week") {
-    titleEl.textContent = label;
-    main.appendChild(titleEl);
-    main.appendChild(renderWeekBlock(value, true));
-  } else if (type === "month" || type === "year") {
-    titleEl.textContent = label + " 降雨預測紀錄";
-    main.appendChild(titleEl);
-
-    var weeks = new Set();
-    Object.keys(rawData).filter(function(d) { return d.indexOf(value) === 0; }).forEach(function(d) {
-      weeks.add(formatDate(getSunday(d)));
-    });
-    Array.from(weeks).sort().forEach(function(w) {
-      main.appendChild(renderWeekBlock(w, false));
-    });
-
-    var accTitle = type === "month" ? "當月準確度" : "當年準確度";
-    main.appendChild(createAccuracyElement(accTitle, calcPeriodAccuracy(value)));
-  }
+  var headerBar = document.createElement("div");
+headerBar.className = "header-bar";
+var titleEl = document.createElement("div");
+titleEl.className = "period-title";
+headerBar.appendChild(titleEl);
+if (type === "intro") {
+titleEl.textContent = "關於本網站";
+main.appendChild(headerBar);
+var box = document.createElement("div");
+box.className = "intro-box";
+INTRO_PARAGRAPHS.forEach(function(text) {
+var p = document.createElement("p");
+p.textContent = text;
+box.appendChild(p);
+});
+main.appendChild(box);
+} else if (type === "today") {
+var sun = getSunday(todayStr);
+var sunStr = formatDate(sun);
+var sat = new Date(sun);
+sat.setDate(sun.getDate() + 6);
+var weekOfMonth = Math.ceil(sat.getDate() / 7);
+titleEl.textContent = "本週 (" + sat.getFullYear() + "年" + (sat.getMonth() + 1) + "月第" + weekOfMonth + "週)";
+main.appendChild(headerBar);
+main.appendChild(renderWeekBlock(sunStr, true, ""));
+} else if (type === "week") {
+titleEl.textContent = label;
+main.appendChild(headerBar);
+main.appendChild(renderWeekBlock(value, true, ""));
+} else if (type === "month" || type === "year") {
+titleEl.textContent = label + " 降雨預測紀錄";
+// 將當月／當年準確度方框擺在頂部標題最右方（與下方表格右邊緣對齊）
+var accTitle = type === "month" ? "當月準確度" : "當年準確度";
+headerBar.appendChild(createAccuracyBox(accTitle, calcPeriodAccuracy(value)));
+main.appendChild(headerBar);
+// 收集該月／該年內已有紀錄或包含今日嘅所有週，並由新至舊排序（最新一週喺最上）
+var allDates = Object.keys(rawData);
+if (allDates.indexOf(todayStr) === -1) allDates.push(todayStr);
+var weeks = new Set();
+allDates.filter(function(d) { return d.indexOf(value) === 0; }).forEach(function(d) {
+weeks.add(formatDate(getSunday(d)));
+});
+Array.from(weeks).sort().reverse().forEach(function(w) {
+var cornerText = type === "month" ? getMonthWeekLabel(w) : getYearWeekLabel(w);
+main.appendChild(renderWeekBlock(w, false, cornerText));
+});
 }
-
+}
 init();
