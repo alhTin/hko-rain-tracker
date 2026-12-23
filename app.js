@@ -1,6 +1,13 @@
 var rawData = {};
 var WEEKDAYS = ["週日", "週一", "週二", "週三", "週四", "週五", "週六"];
 
+// 你可以隨時喺度修改「簡介」頁面顯示嘅文字（每行一段）
+var INTRO_PARAGRAPHS = [
+  "本網站用作長期自動紀錄香港天文台每日對本港嘅降雨預測，並與翌日實際天氣結果作比對。",
+  "系統於 2026 年 12 月 24 日正式啟動（並補入當週 12 月 20 日起之官方天氣稿紀錄）。每日香港時間 00:00 自動抓取天文台當日天氣預報（分為「有」雨或「無」雨），並於翌日 00:00 核對前一日實際有否錄得雨量，自動計算每週、每月及全年嘅預測準確度。",
+  "建立呢個紀錄純粹出於好奇，想用最簡單客觀嘅數據，睇下天文台平日報落雨到底有幾準。"
+];
+
 async function init() {
   try {
     var res = await fetch("data.json?t=" + Date.now());
@@ -11,6 +18,16 @@ async function init() {
   }
   buildSidebar();
   selectView("today");
+}
+
+function toggleMobileMenu() {
+  var nav = document.getElementById("nav-container");
+  nav.classList.toggle("open");
+}
+
+function closeMobileMenu() {
+  var nav = document.getElementById("nav-container");
+  nav.classList.remove("open");
 }
 
 function toggleGroup(id, el) {
@@ -124,6 +141,9 @@ function renderWeekBlock(sunStr, showWeekAccuracy) {
   var block = document.createElement("div");
   block.className = "week-block";
 
+  var scrollWrapper = document.createElement("div");
+  scrollWrapper.className = "table-scroll";
+
   var table = document.createElement("table");
   var thead = document.createElement("thead");
   var headRow = document.createElement("tr");
@@ -198,7 +218,8 @@ function renderWeekBlock(sunStr, showWeekAccuracy) {
   tbody.appendChild(accRow);
   table.appendChild(thead);
   table.appendChild(tbody);
-  block.appendChild(table);
+  scrollWrapper.appendChild(table);
+  block.appendChild(scrollWrapper);
 
   if (showWeekAccuracy) {
     var rate = validCount > 0 ? ((correctCount / validCount) * 100).toFixed(2) + "%" : "0.00%";
@@ -222,6 +243,7 @@ function calcPeriodAccuracy(prefix) {
 }
 
 function selectView(type, value, label) {
+  closeMobileMenu();
   var main = document.getElementById("main-content");
   main.innerHTML = "";
   var todayStr = formatDate(new Date());
@@ -229,7 +251,19 @@ function selectView(type, value, label) {
   var titleEl = document.createElement("div");
   titleEl.className = "period-title";
 
-  if (type === "today") {
+  if (type === "intro") {
+    titleEl.textContent = "關於本網站";
+    main.appendChild(titleEl);
+
+    var box = document.createElement("div");
+    box.className = "intro-box";
+    INTRO_PARAGRAPHS.forEach(function(text) {
+      var p = document.createElement("p");
+      p.textContent = text;
+      box.appendChild(p);
+    });
+    main.appendChild(box);
+  } else if (type === "today") {
     var sun = getSunday(todayStr);
     var sunStr = formatDate(sun);
     var sat = new Date(sun);
