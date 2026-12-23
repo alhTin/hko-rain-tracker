@@ -7,13 +7,7 @@ async function init() {
     if (!res.ok) throw new Error("No data.json yet");
     rawData = await res.json();
   } catch (e) {
-    rawData = {
-      "2026-12-20": { prediction: "無", actual: "無", accurate: true },
-      "2026-12-21": { prediction: "有", actual: "無", accurate: false },
-      "2026-12-22": { prediction: "有", actual: "無", accurate: false },
-      "2026-12-23": { prediction: "無", actual: "有", accurate: false },
-      "2026-12-24": { prediction: "無", actual: "待定", accurate: null }
-    };
+    rawData = {};
   }
   buildSidebar();
   selectView("today");
@@ -38,6 +32,17 @@ function formatDate(d) {
   var m = String(d.getMonth() + 1).padStart(2, "0");
   var day = String(d.getDate()).padStart(2, "0");
   return y + "-" + m + "-" + day;
+}
+
+function getRecordForDate(ds) {
+  var todayStr = formatDate(new Date());
+  if (rawData[ds]) {
+    return rawData[ds];
+  }
+  if (ds < todayStr) {
+    return { prediction: "未開始紀錄", actual: "未開始紀錄", accurate: null };
+  }
+  return { prediction: "待定", actual: "待定", accurate: null };
 }
 
 function buildSidebar() {
@@ -147,7 +152,7 @@ function renderWeekBlock(sunStr, showWeekAccuracy) {
     var cur = new Date(sun);
     cur.setDate(sun.getDate() + i);
     var ds = formatDate(cur);
-    var rec = rawData[ds] || { prediction: "待定", actual: "待定", accurate: null };
+    var rec = getRecordForDate(ds);
     var dateLabel = WEEKDAYS[i] + "(" + (cur.getMonth() + 1) + "月" + cur.getDate() + "日)";
 
     var th = document.createElement("th");
@@ -155,13 +160,17 @@ function renderWeekBlock(sunStr, showWeekAccuracy) {
     th.textContent = dateLabel;
     headRow.appendChild(th);
 
+    var isPredEmpty = (rec.prediction === "待定" || rec.prediction === "未開始紀錄");
     var tdPred = document.createElement("td");
-    tdPred.className = rec.prediction === "待定" ? "cell-pending" : "cell-data";
+    tdPred.className = isPredEmpty ? "cell-pending" : "cell-data";
+    tdPred.title = rec.prediction;
     tdPred.textContent = rec.prediction;
     predRow.appendChild(tdPred);
 
+    var isActEmpty = (rec.actual === "待定" || rec.actual === "未開始紀錄");
     var tdAct = document.createElement("td");
-    tdAct.className = rec.actual === "待定" ? "cell-pending" : "cell-data";
+    tdAct.className = isActEmpty ? "cell-pending" : "cell-data";
+    tdAct.title = rec.actual;
     tdAct.textContent = rec.actual;
     actRow.appendChild(tdAct);
 
