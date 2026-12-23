@@ -21,7 +21,7 @@ RAIN_ICONS = {53, 54, 60, 61, 62, 63, 64, 65}
 try:
     fnd_url = "https://" + "data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=fnd&lang=tc"
     fnd_res = requests.get(fnd_url, timeout=10).json()
-    today_forecast = fnd_res["weatherForecast"][0]
+    today_forecast = next(iter(fnd_res.get("weatherForecast", [])), {})
     icon = today_forecast.get("ForecastIcon")
     psr = today_forecast.get("PSR", "")
     is_rain_pred = (icon in RAIN_ICONS) or (psr in ["中高", "高"])
