@@ -82,5 +82,29 @@
     "summary_0d": "",
     "summary_3d": "初時有一兩陣微雨",
     "summary_7d": "大致多雲及乾燥"
+  },
+  "2026-12-27": {
+    "acc_0d": null,
+    "acc_3d": null,
+    "acc_7d": null,
+    "actual": "待定",
+    "pred_0d": "待定",
+    "pred_3d": "無",
+    "pred_7d": "待定",
+    "summary_0d": "",
+    "summary_3d": "天晴",
+    "summary_7d": ""
+  },
+  "2026-12-31": {
+    "acc_0d": null,
+    "acc_3d": null,
+    "acc_7d": null,
+    "actual": "待定",
+    "pred_0d": "待定",
+    "pred_3d": "待定",
+    "pred_7d": "有",
+    "summary_0d": "",
+    "summary_3d": "",
+    "summary_7d": "短暫時間有陽光，初時有一兩陣微雨"
   }
 }
