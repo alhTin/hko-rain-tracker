@@ -430,7 +430,7 @@ function selectView(type, value, label) {
   titleEl.className = "period-title";
   headerBar.appendChild(titleEl);
 
-  var horizonSuffix = currentHorizon === "0d" ? "（當日預測）" : (currentHorizon === "3d" ? "（三日前預測）" : "（七日前預測）");
+  var horizonSuffix = currentHorizon === "0d" ? "（當日 00:00 預測）" : (currentHorizon === "3d" ? "（三日前 D-3 預測）" : "（七日前 D-7 預測）");
 
   if (type === "intro") {
     titleEl.textContent = "關於本網站";
