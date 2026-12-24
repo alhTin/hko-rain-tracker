@@ -63,8 +63,36 @@
     /* 右側主內容區 */
     .main {
       flex: 1;
-      padding: 70px 40px 40px 20px;
+      padding: 50px 40px 40px 20px;
       min-width: 0;
+    }
+
+    /* 頂部三粒預測時效切換掣（當日 / 三日前 / 七日前） */
+    .horizon-bar {
+      display: flex;
+      gap: 10px;
+      max-width: 900px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .horizon-btn {
+      background: #000;
+      color: #ccc;
+      border: 1px solid #888;
+      padding: 6px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .horizon-btn:hover {
+      border-color: #fff;
+      color: #fff;
+    }
+    .horizon-btn.active {
+      background: #fff;
+      color: #000;
+      border-color: #fff;
+      font-weight: bold;
     }
 
     /* 標題列（支援左右對齊準確率方框） */
@@ -131,6 +159,17 @@
       font-size: 13px;
       padding: 6px 2px;
     }
+    /* 天氣摘要格（允許自動換行顯示完整短句） */
+    .cell-summary {
+      white-space: normal;
+      font-size: 12px;
+      line-height: 1.35;
+      color: #ddd;
+      background-color: #111;
+      height: auto;
+      padding: 6px 4px;
+    }
+
     /* 預設隱藏手機版直式表格 */
     .mobile-table { display: none; }
 
@@ -160,7 +199,7 @@
       font-size: 16px;
     }
 
-    /* 準確率方框 */
+    /* 準確率與空報/漏報方框 */
     .accuracy-wrapper {
       display: flex;
       justify-content: flex-end;
@@ -170,14 +209,19 @@
     .accuracy-box {
       display: flex;
       border: 1px solid #aaa;
+      flex-wrap: wrap;
     }
-    .accuracy-box div {
-      padding: 5px 16px;
-      min-width: 105px;
+    .accuracy-box .stat-item {
+      padding: 5px 12px;
       text-align: center;
-    }
-    .accuracy-box div:first-child {
       border-right: 1px solid #aaa;
+      font-size: 13px;
+    }
+    .accuracy-box .stat-item:last-child {
+      border-right: none;
+    }
+    .stat-sub {
+      color: #bbb;
     }
 
     /* 手機版自動切換（螢幕闊度小於 768px 時生效） */
@@ -197,30 +241,48 @@
         border-top: 1px solid #333;
       }
       .nav-container.open { display: block; }
-      .main { padding: 24px 16px 40px 16px; }
+      .main { padding: 20px 16px 40px 16px; }
+      .horizon-bar { margin-bottom: 16px; }
+      .horizon-btn { flex: 1; text-align: center; padding: 7px 6px; }
       .header-bar { margin-bottom: 18px; }
 
       /* 手機版隱藏橫式表格，顯示直式（行列倒轉）表格 */
       .desktop-table { display: none; }
       .mobile-table { display: table; }
+      .mobile-table th, .mobile-table td {
+        font-size: 12px;
+        padding: 5px 2px;
+      }
       .mobile-table th:first-child,
       .mobile-table td:first-child {
-        width: 118px;
+        width: 84px;
         text-align: left;
-        padding-left: 8px;
+        padding-left: 6px;
         background-color: #000;
         color: #fff;
         font-weight: normal;
+        white-space: normal;
+        line-height: 1.25;
       }
       .mobile-table th:first-child {
         font-weight: bold;
         color: #ddd;
       }
+      .mobile-table th:nth-child(2),
+      .mobile-table td:nth-child(2),
+      .mobile-table th:nth-child(3),
+      .mobile-table td:nth-child(3) {
+        width: 44px;
+      }
+      .mobile-table th:nth-child(4),
+      .mobile-table td:nth-child(4) {
+        width: 40px;
+      }
 
       .accuracy-wrapper { justify-content: flex-start; }
       .header-bar .accuracy-box,
       .accuracy-wrapper .accuracy-box { width: 100%; }
-      .accuracy-box div { flex: 1; }
+      .accuracy-box .stat-item { flex: 1 1 33%; padding: 6px 6px; font-size: 12px; }
     }
   </style>
 </head>
