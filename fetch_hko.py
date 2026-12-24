@@ -75,11 +75,11 @@ def extract_weather_summary(weather_text):
 
 # 1A. 抓取「當日（0d）」預報（結合 flw 本港地區預報 + rhrread 當前圖示）
 try:
-    flw_url = "https://weather.gov.hk"
+    flw_url = "https://" + "data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=flw&lang=tc"
     flw_res = requests.get(flw_url, timeout=10).json()
     flw_desc = flw_res.get("forecastDesc", "")
 
-    rhr_url = "https://weather.gov.hk"
+    rhr_url = "https://" + "data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=rhrread&lang=tc"
     rhr_res = requests.get(rhr_url, timeout=10).json()
     cur_icons = set(rhr_res.get("icon", []))
 
@@ -99,7 +99,7 @@ except Exception as e:
 
 # 1B. 抓取九天預報（fnd 包含 D+1 至 D+9：寫入「三日前(offset=3)」及「七日前(offset=7)」）
 try:
-    fnd_url = "https://weather.gov.hk"
+    fnd_url = "https://" + "data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=fnd&lang=tc"
     fnd_res = requests.get(fnd_url, timeout=10).json()
     forecast_list = fnd_res.get("weatherForecast", [])
 
@@ -132,7 +132,7 @@ except Exception as e:
 
 # 2. 抓取昨日全日實際雨量（採用 >= 0.5 毫米為「有」雨門檻）
 try:
-    yeswx_url = "https://hko.gov.hk"
+    yeswx_url = "https://" + "www.hko.gov.hk/tc/wxinfo/pastwx/ryeswx.htm"
     res = requests.get(yeswx_url, timeout=10)
     res.encoding = "utf-8"
     html = res.text
@@ -148,7 +148,7 @@ try:
         else:
             actual_text = "有" if float(val) >= 0.5 else "無"
     else:
-        rhr_url = "https://weather.gov.hk"
+        rhr_url = "https://" + "data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=rhrread&lang=tc"
         rhr_res = requests.get(rhr_url, timeout=10).json()
         rainfall_data = rhr_res.get("rainfall", {}).get("data", [])
         has_rain = any(float(station.get("max", 0)) >= 0.5 for station in rainfall_data)
