@@ -33,9 +33,9 @@ function buildHorizonBar() {
   var bar = document.createElement("div");
   bar.className = "horizon-bar";
   var options = [
-    { key: "0d", text: "當日預測" },
-    { key: "3d", text: "三日前預測" },
-    { key: "7d", text: "七日前預測" }
+    { key: "0d", text: "當日預測（00:00）" },
+    { key: "3d", text: "三日前預測（D-3）" },
+    { key: "7d", text: "七日前預測（D-7）" }
   ];
   options.forEach(function(opt) {
     var btn = document.createElement("button");
