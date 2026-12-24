@@ -10,7 +10,7 @@ var INTRO_PARAGRAPHS = [
   "「三日前預測」意指 1 號 00:00 時預測的 4 號天氣，實際其實是由發佈當日起計第四天；「七日前預測」同理，是 1 號 00:00 時預測的 8 號天氣。",
   '預測判定取決於「<a href="https://www.hko.gov.hk/tc/textonly/explain/wxicon.htm" target="_blank" rel="noopener noreferrer" style="color: #ffffff; text-decoration: underline;">天氣標記</a>」(Weather Icon)、降雨概率(PSR)及文字說明。天氣標記若為落雨或雷暴圖案(即編號53、54、62-65，說明為「間有陽光幾陣驟雨」、「短暫陽光有驟雨」、「微雨」、「雨」、「大雨」、「雷暴」)；或降雨概率為「中高」或「高」；或文字說明內提及「雨」或「雷暴」，則判定為預測「有雨」。',
   '實際結果取決於天文台「<a href="https://www.hko.gov.hk/tc/wxinfo/pastwx/ryes.htm" target="_blank" rel="noopener noreferrer" style="color: #ffffff; text-decoration: underline;">昨日天氣及輻射水平資料</a>」的「雨量」，達 0.5 毫米或以上則判定為實際有雨。',
-  "日常有感香港天文台預測恍如星座運程毫不準確，又似方唐鏡彈入彈出，特此設站紀錄自娛。天文台定下「九天預報」，然天有不測之風雲，要求九天前便即準確未免苛求，而我認為市民至少得為當日打算，諸如應否出門遊玩、出門應否帶傘等，故紀錄以當日 00:00 發佈之預測為主，輔以三及七日前預測以供參考。"
+  "日常有感香港天文台預測恍如星座運程毫不準確，又似方唐鏡彈出彈入，特此設站紀錄自娛。天文台定下「九天預報」，然天有不測之風雲，要求九天前便即準確未免苛求，而我認為市民至少得為當日打算，諸如應否出門遊玩、出門應否帶傘等，故紀錄以當日 00:00 發佈之預測為主，輔以三及七日前預測以供參考。"
 ];
 
 async function init() {
