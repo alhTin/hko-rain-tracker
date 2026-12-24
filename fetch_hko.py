@@ -73,11 +73,13 @@ def extract_weather_summary(weather_text):
             return c
     return clauses[0][:14] if clauses else ""
 
-# 1A. 抓取「當日（0d）」預報（結合 flw 本港地區預報 + rhrread 當前圖示）
+# 1A. 抓取「當日（0d）」預報（結合 flw 全文 + rhrread 當前圖示）
 try:
     flw_url = "https://" + "data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=flw&lang=tc"
     flw_res = requests.get(flw_url, timeout=10).json()
     flw_desc = flw_res.get("forecastDesc", "")
+    flw_outlook = flw_res.get("outlook", "")
+    full_today_text = flw_desc + "。" + flw_outlook
 
     rhr_url = "https://" + "data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=rhrread&lang=tc"
     rhr_res = requests.get(rhr_url, timeout=10).json()
@@ -86,7 +88,7 @@ try:
     has_rain_icon_today = bool(cur_icons & RAIN_ICONS)
     has_rain_text_today = any(kw in flw_desc for kw in RAIN_KEYWORDS)
     today_pred = "有" if (has_rain_icon_today or has_rain_text_today) else "無"
-    today_sum = extract_weather_summary(flw_desc)
+    today_sum = extract_weather_summary(flw_desc) or extract_weather_summary(full_today_text)
 
     if today_str not in records:
         records[today_str] = ensure_record_schema({})
