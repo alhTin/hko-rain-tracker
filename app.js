@@ -262,7 +262,13 @@ function buildCellContent(td, val, isAcc, accVal) {
     }
   } else {
     var isEmpty = (val === "待定" || val === "未開始紀錄");
-    td.className = isEmpty ? "cell-pending" : "cell-data";
+    if (isEmpty) {
+      td.className = "cell-pending";
+    } else if (val === "有") {
+      td.className = "cell-rain";
+    } else {
+      td.className = "cell-data";
+    }
     td.title = val;
     td.textContent = val;
   }
