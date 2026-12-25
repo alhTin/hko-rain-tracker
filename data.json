@@ -60,10 +60,10 @@
     "summary_7d": "部分時間有陽光"
   },
   "2026-12-25": {
-    "acc_0d": null,
-    "acc_3d": null,
-    "acc_7d": null,
-    "actual": "待定",
+    "acc_0d": false,
+    "acc_3d": false,
+    "acc_7d": true,
+    "actual": "無",
     "pred_0d": "有",
     "pred_3d": "有",
     "pred_7d": "無",
@@ -76,10 +76,10 @@
     "acc_3d": null,
     "acc_7d": null,
     "actual": "待定",
-    "pred_0d": "待定",
+    "pred_0d": "有",
     "pred_3d": "有",
     "pred_7d": "無",
-    "summary_0d": "",
+    "summary_0d": "初時大致多雲，有一兩陣微雨，日間漸轉天晴乾燥，最高氣溫約14度",
     "summary_3d": "初時有一兩陣微雨",
     "summary_7d": "大致多雲及乾燥"
   },
@@ -107,6 +107,18 @@
     "summary_3d": "初時天晴",
     "summary_7d": ""
   },
+  "2026-12-29": {
+    "acc_0d": null,
+    "acc_3d": null,
+    "acc_7d": null,
+    "actual": "待定",
+    "pred_0d": "待定",
+    "pred_3d": "有",
+    "pred_7d": "待定",
+    "summary_0d": "",
+    "summary_3d": "早晚有一兩陣微雨，日間部分時間天色明朗",
+    "summary_7d": ""
+  },
   "2026-12-31": {
     "acc_0d": null,
     "acc_3d": null,
@@ -130,5 +142,17 @@
     "summary_0d": "",
     "summary_3d": "",
     "summary_7d": "大致多雲"
+  },
+  "2027-01-02": {
+    "acc_0d": null,
+    "acc_3d": null,
+    "acc_7d": null,
+    "actual": "待定",
+    "pred_0d": "待定",
+    "pred_3d": "待定",
+    "pred_7d": "無",
+    "summary_0d": "",
+    "summary_3d": "",
+    "summary_7d": "部分時間有陽光及乾燥"
   }
 }
