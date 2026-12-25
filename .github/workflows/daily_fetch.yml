@@ -2,10 +2,12 @@ name: Daily HKO Rain Fetch
 
 on:
   schedule:
-    # 1. 香港時間 00:00（UTC 16:00）：準時鎖死今日預測
-    - cron: '0 16 * * *'
-    # 2. 香港時間 00:15（UTC 16:15）：等天文台出完昨日總結後，補齊昨日實際結果
-    - cron: '15 16 * * *'
+    # 每日香港時間 00:04 (UTC 16:04) 抓今日預測
+    - cron: '4 16 * * *'
+    # 每日香港時間 00:19 (UTC 16:19) 核對昨日雨量
+    - cron: '19 16 * * *'
+    # 每日香港時間 00:47 (UTC 16:47) 自動保底補跑（防高峰延遲或天文台網頁較遲更新）
+    - cron: '47 16 * * *'
   workflow_dispatch:
 
 permissions:
@@ -32,6 +34,6 @@ jobs:
       - name: Commit and push updated data
         run: |
           git config --global user.name "HKO Bot"
-          git config --global user.email "bot@https://github.com"
+          git config --global user.email "bot@github.com"
           git add data.json
           git diff --quiet && git diff --staged --quiet || (git commit -m "Update HKO weather data" && git push)
