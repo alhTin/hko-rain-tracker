@@ -108,10 +108,11 @@ function getRecordForDate(ds) {
   return { prediction: "待定", actual: "待定", accurate: null, summary: "" };
 }
 
-// 計算某週（以週日日期為準）屬於當月第幾週（第1至5週）
+// 計算某週（以週日日期為準）屬於當月真實月曆第幾週（第1至5/6週）
 function getMonthWeekLabel(sunStr) {
   var sun = new Date(sunStr + "T00:00:00");
-  var weekOfMonth = Math.ceil(sun.getDate() / 7);
+  var firstDay = new Date(sun.getFullYear(), sun.getMonth(), 1).getDay();
+  var weekOfMonth = Math.ceil((sun.getDate() + firstDay) / 7);
   return "第" + weekOfMonth + "週";
 }
 
@@ -133,7 +134,8 @@ function formatWeekTitle(sun) {
   sat.setDate(sun.getDate() + 6);
   var year = sun.getFullYear();
   var month = sun.getMonth() + 1;
-  var weekOfMonth = Math.ceil(sun.getDate() / 7);
+  var firstDay = new Date(year, sun.getMonth(), 1).getDay();
+  var weekOfMonth = Math.ceil((sun.getDate() + firstDay) / 7);
   var rangeText = (sun.getMonth() === sat.getMonth())
     ? "(" + sun.getDate() + "-" + sat.getDate() + "日)"
     : "(" + (sun.getMonth() + 1) + "月" + sun.getDate() + "日-" + (sat.getMonth() + 1) + "月" + sat.getDate() + "日)";
