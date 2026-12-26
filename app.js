@@ -108,25 +108,36 @@ function getRecordForDate(ds) {
   return { prediction: "待定", actual: "待定", accurate: null, summary: "" };
 }
 
+// 計算某週（以週日日期為準）屬於當月第幾週（第1至5週）
 function getMonthWeekLabel(sunStr) {
   var sun = new Date(sunStr + "T00:00:00");
-  var sat = new Date(sun);
-  sat.setDate(sun.getDate() + 6);
-  var weekOfMonth = Math.ceil(sat.getDate() / 7);
+  var weekOfMonth = Math.ceil(sun.getDate() / 7);
   return "第" + weekOfMonth + "週";
 }
 
+// 計算某週屬於當年（以週日所屬年份為準）第幾週（第1至52/53週）
 function getYearWeekLabel(sunStr) {
   var sun = new Date(sunStr + "T00:00:00");
-  var sat = new Date(sun);
-  sat.setDate(sun.getDate() + 6);
-  var year = sat.getFullYear();
+  var year = sun.getFullYear();
   var jan1 = new Date(year, 0, 1);
   var firstSun = new Date(jan1);
   firstSun.setDate(jan1.getDate() - jan1.getDay());
   var diffDays = Math.round((sun - firstSun) / 86400000);
   var weekNum = Math.floor(diffDays / 7) + 1;
   return "第" + weekNum + "週";
+}
+
+// 統一產生週標題（以週日決定所屬年月；若跨月或跨年則顯示完整月日範圍）
+function formatWeekTitle(sun) {
+  var sat = new Date(sun);
+  sat.setDate(sun.getDate() + 6);
+  var year = sun.getFullYear();
+  var month = sun.getMonth() + 1;
+  var weekOfMonth = Math.ceil(sun.getDate() / 7);
+  var rangeText = (sun.getMonth() === sat.getMonth())
+    ? "(" + sun.getDate() + "-" + sat.getDate() + "日)"
+    : "(" + (sun.getMonth() + 1) + "月" + sun.getDate() + "日-" + (sat.getMonth() + 1) + "月" + sat.getDate() + "日)";
+  return year + "年" + month + "月第" + weekOfMonth + "週" + rangeText;
 }
 
 function buildSidebar() {
@@ -148,7 +159,8 @@ function buildSidebar() {
     var year = sat.getFullYear();
     var month = sat.getMonth() + 1;
     var weekOfMonth = Math.ceil(sat.getDate() / 7);
-    var label = year + "年" + month + "月第" + weekOfMonth + "週(" + sun.getDate() + "-" + sat.getDate() + "日)";
+    var label = formatWeekTitle(sun);
+
 
     weeksMap.set(sunStr, { sunStr: sunStr, label: label });
     monthsSet.add(ds.slice(0, 7));
@@ -445,14 +457,11 @@ function selectView(type, value, label) {
     });
     main.appendChild(box);
   } else if (type === "today") {
-    var sun = getSunday(todayStr);
-    var sunStr = formatDate(sun);
-    var sat = new Date(sun);
-    sat.setDate(sun.getDate() + 6);
-    var weekOfMonth = Math.ceil(sat.getDate() / 7);
-    titleEl.textContent = "本週 (" + sat.getFullYear() + "年" + (sat.getMonth() + 1) + "月第" + weekOfMonth + "週)" + horizonSuffix;
-    main.appendChild(headerBar);
-    main.appendChild(renderWeekBlock(sunStr, true, ""));
+  var sun = getSunday(todayStr);
+  var sunStr = formatDate(sun);
+  titleEl.textContent = "本週 (" + formatWeekTitle(sun) + ")" + horizonSuffix;
+  main.appendChild(headerBar);
+  main.appendChild(renderWeekBlock(sunStr, true, ""));
   } else if (type === "week") {
     titleEl.textContent = label + horizonSuffix;
     main.appendChild(headerBar);
