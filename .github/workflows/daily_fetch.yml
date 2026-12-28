@@ -2,12 +2,8 @@ name: Daily HKO Rain Fetch
 
 on:
   schedule:
-    # 每日香港時間 00:04 (UTC 16:04) 抓今日預測
-    - cron: '4 16 * * *'
-    # 每日香港時間 00:19 (UTC 16:19) 核對昨日雨量
-    - cron: '19 16 * * *'
-    # 每日香港時間 00:47 (UTC 16:47) 自動保底補跑（防高峰延遲或天文台網頁較遲更新）
-    - cron: '47 16 * * *'
+    # 每日香港時間 00:47 (UTC 16:47) 自動保底補跑
+    - cron: '17 17 * * *'
   workflow_dispatch:
 
 permissions:
