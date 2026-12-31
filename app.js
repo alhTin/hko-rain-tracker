@@ -147,6 +147,7 @@ function formatWeekTitle(sun) {
 
 function buildSidebar() {
   var todayStr = formatDate(new Date());
+  // 只顯示截至今日為止的日期（避免未來 D+3 / D+7 預先建立的格子提前顯示下月/下年）
   var dates = Object.keys(rawData).filter(function(ds) { return ds <= todayStr; }).sort();
   if (dates.indexOf(todayStr) === -1) dates.push(todayStr);
 
@@ -157,119 +158,19 @@ function buildSidebar() {
   dates.forEach(function(ds) {
     var sun = getSunday(ds);
     var sunStr = formatDate(sun);
-    var yearStr = String(sun.getFullYear());
-    var monthKey = yearStr + "-" + String(sun.getMonth() + 1).padStart(2, "0");
+    var sat = new Date(sun);
+    sat.setDate(sun.getDate() + 6);
+
+    var year = sat.getFullYear();
+    var month = sat.getMonth() + 1;
+    var weekOfMonth = Math.ceil(sat.getDate() / 7);
     var label = formatWeekTitle(sun);
 
-    weeksMap.set(sunStr, { sunStr: sunStr, year: yearStr, monthKey: monthKey, label: label });
+
+    weeksMap.set(sunStr, { sunStr: sunStr, label: label });
     monthsSet.add(ds.slice(0, 7));
     yearsSet.add(ds.slice(0, 4));
   });
-
-  // 1. 按週顯示（三層收納：年份 -> 月份 -> 各週，僅最新年份與最新月份預設展開）
-  var weekList = document.getElementById("week-list");
-  weekList.innerHTML = "";
-  var weeksByYearMonth = {};
-  Array.from(weeksMap.values()).reverse().forEach(function(w) {
-    if (!weeksByYearMonth[w.year]) weeksByYearMonth[w.year] = {};
-    if (!weeksByYearMonth[w.year][w.monthKey]) weeksByYearMonth[w.year][w.monthKey] = [];
-    weeksByYearMonth[w.year][w.monthKey].push(w);
-  });
-
-  Object.keys(weeksByYearMonth).sort().reverse().forEach(function(y, yIdx) {
-    var isLatestYear = (yIdx === 0);
-    var yearSubId = "week-year-" + y;
-
-    var yHeader = document.createElement("div");
-    yHeader.className = "nav-item";
-    yHeader.style.fontWeight = "bold";
-    yHeader.textContent = y + "年" + (isLatestYear ? "▼" : "▶");
-    yHeader.onclick = function() { toggleGroup(yearSubId, yHeader); };
-    weekList.appendChild(yHeader);
-
-    var ySubList = document.createElement("div");
-    ySubList.id = yearSubId;
-    ySubList.className = "nav-list" + (isLatestYear ? "" : " collapsed");
-
-    Object.keys(weeksByYearMonth[y]).sort().reverse().forEach(function(mk, mIdx) {
-      var isLatestMonth = (isLatestYear && mIdx === 0);
-      var monthSubId = "week-month-" + mk;
-      var moNum = parseInt(mk.split("-")[1], 10);
-
-      var mHeader = document.createElement("div");
-      mHeader.className = "nav-item";
-      mHeader.style.fontWeight = "bold";
-      mHeader.textContent = moNum + "月" + (isLatestMonth ? "▼" : "▶");
-      mHeader.onclick = function() { toggleGroup(monthSubId, mHeader); };
-      ySubList.appendChild(mHeader);
-
-      var mSubList = document.createElement("div");
-      mSubList.id = monthSubId;
-      mSubList.className = "nav-list" + (isLatestMonth ? "" : " collapsed");
-
-      weeksByYearMonth[y][mk].forEach(function(w) {
-        var div = document.createElement("div");
-        div.className = "nav-item";
-        div.textContent = w.label;
-        div.onclick = function() { selectView("week", w.sunStr, w.label); };
-        mSubList.appendChild(div);
-      });
-
-      ySubList.appendChild(mSubList);
-    });
-
-    weekList.appendChild(ySubList);
-  });
-
-  // 2. 按月顯示（兩層收納：年份 -> 各月，僅最新年份預設展開）
-  var monthList = document.getElementById("month-list");
-  monthList.innerHTML = "";
-  var monthsByYear = {};
-  Array.from(monthsSet).sort().reverse().forEach(function(m) {
-    var y = m.split("-")[0];
-    if (!monthsByYear[y]) monthsByYear[y] = [];
-    monthsByYear[y].push(m);
-  });
-
-  Object.keys(monthsByYear).sort().reverse().forEach(function(y, idx) {
-    var isLatestYear = (idx === 0);
-    var subListId = "month-year-" + y;
-
-    var yearHeader = document.createElement("div");
-    yearHeader.className = "nav-item";
-    yearHeader.style.fontWeight = "bold";
-    yearHeader.textContent = y + "年" + (isLatestYear ? "▼" : "▶");
-    yearHeader.onclick = function() { toggleGroup(subListId, yearHeader); };
-    monthList.appendChild(yearHeader);
-
-    var subList = document.createElement("div");
-    subList.id = subListId;
-    subList.className = "nav-list" + (isLatestYear ? "" : " collapsed");
-
-    monthsByYear[y].forEach(function(m) {
-      var mo = m.split("-")[1];
-      var div = document.createElement("div");
-      div.className = "nav-item";
-      div.textContent = y + "年" + parseInt(mo, 10) + "月";
-      div.onclick = function() { selectView("month", m, y + "年" + parseInt(mo, 10) + "月"); };
-      subList.appendChild(div);
-    });
-
-    monthList.appendChild(subList);
-  });
-
-  // 3. 按年顯示
-  var yearList = document.getElementById("year-list");
-  yearList.innerHTML = "";
-  Array.from(yearsSet).sort().reverse().forEach(function(y) {
-    var div = document.createElement("div");
-    div.className = "nav-item";
-    div.textContent = y + "年";
-    div.onclick = function() { selectView("year", y, y + "年"); };
-    yearList.appendChild(div);
-  });
-}
-
 
   var weekList = document.getElementById("week-list");
   weekList.innerHTML = "";
