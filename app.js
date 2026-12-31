@@ -92,7 +92,10 @@ function getRecordForDate(ds) {
     var predVal = raw[predKey] !== undefined ? raw[predKey] : (currentHorizon === "0d" ? raw.prediction : "待定");
     var sumVal = raw[sumKey] || "";
     var actualVal = raw.actual || "待定";
-    var accVal = raw[accKey] !== undefined ? raw[accKey] : (currentHorizon === "0d" ? raw.accurate : null);
+    var accVal = null;
+    if ((predVal === "有" || predVal === "無") && (actualVal === "有" || actualVal === "無")) {
+      accVal = (predVal === actualVal);
+    }
 
     // 若是未來日期且該時效尚未抓到預測，顯示「待定」
     if (!predVal) predVal = "待定";
