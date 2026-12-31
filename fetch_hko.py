@@ -132,29 +132,31 @@ try:
 except Exception as e:
     print("抓取九天預報失敗:", e)
 
-# 2. 抓取昨日全日實際雨量（採用 >= 0.5 毫米為「有」雨門檻）
+# 2. 抓取昨日全日實際雨量（改用天文台純文字版 ryesctxt.htm + 日期防呆核對，門檻 >= 0.5 毫米）
 try:
-    yeswx_url = "https://" + "www.hko.gov.hk/tc/wxinfo/pastwx/ryeswx.htm"
+    yes_dt = now - timedelta(days=1)
+    expected_date_pattern = rf"昨日\s*\(\s*{yes_dt.month}\s*月\s*{yes_dt.day}\s*日\s*\)"
+
+    yeswx_url = "https://" + "www.hko.gov.hk/textonly/v2/pastwx/ryesctxt.htm"
     res = requests.get(yeswx_url, timeout=10)
     res.encoding = "utf-8"
-    html = res.text
-
-    clean_text = re.sub(r"<[^>]+>", " ", html)
+    clean_text = re.sub(r"<[^>]+>", " ", res.text)
     clean_text = re.sub(r"\s+", " ", clean_text)
 
-    match = re.search(r"雨量[^\d微無]*([\d.]+|微量|無)", clean_text)
-    if match:
-        val = match.group(1)
-        if val in ("微量", "無"):
-            actual_text = "無"
+    # 先確認報告確屬「昨日」日期，防止天文台尚未更新時誤讀前日數據
+    if re.search(expected_date_pattern, clean_text):
+        match = re.search(r"雨量\s*[：:]\s*([\d.]+|微量|無)", clean_text)
+        if match:
+            val = match.group(1)
+            if val in ("微量", "無"):
+                actual_text = "無"
+            else:
+                actual_text = "有" if float(val) >= 0.5 else "無"
         else:
-            actual_text = "有" if float(val) >= 0.5 else "無"
+            actual_text = "待定"
     else:
-        rhr_url = "https://" + "data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=rhrread&lang=tc"
-        rhr_res = requests.get(rhr_url, timeout=10).json()
-        rainfall_data = rhr_res.get("rainfall", {}).get("data", [])
-        has_rain = any(float(station.get("max", 0)) >= 0.5 for station in rainfall_data)
-        actual_text = "有" if has_rain else "無"
+        print("天文台昨日天氣報告尚未更新至昨日日期，留待下次補抓")
+        actual_text = "待定"
 except Exception as e:
     print("抓取昨日全日雨量失敗:", e)
     actual_text = "待定"
