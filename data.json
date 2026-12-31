@@ -132,10 +132,10 @@
     "summary_7d": "早晚有一兩陣微雨"
   },
   "2026-12-31": {
-    "acc_0d": null,
-    "acc_3d": null,
-    "acc_7d": null,
-    "actual": "待定",
+    "acc_0d": false,
+    "acc_3d": false,
+    "acc_7d": false,
+    "actual": "無",
     "pred_0d": "有",
     "pred_3d": "有",
     "pred_7d": "有",
@@ -148,10 +148,10 @@
     "acc_3d": null,
     "acc_7d": null,
     "actual": "待定",
-    "pred_0d": "待定",
+    "pred_0d": "有",
     "pred_3d": "無",
     "pred_7d": "無",
-    "summary_0d": "",
+    "summary_0d": "大致多雲，初時部分地區能見度頗低，有一兩陣微雨",
     "summary_3d": "大致多雲",
     "summary_7d": "大致多雲"
   },
@@ -185,10 +185,10 @@
     "acc_7d": null,
     "actual": "待定",
     "pred_0d": "待定",
-    "pred_3d": "待定",
+    "pred_3d": "無",
     "pred_7d": "無",
     "summary_0d": "",
-    "summary_3d": "",
+    "summary_3d": "部分時間有陽光",
     "summary_7d": "大致多雲"
   },
   "2027-01-05": {
@@ -226,5 +226,17 @@
     "summary_0d": "",
     "summary_3d": "",
     "summary_7d": "大致天晴"
+  },
+  "2027-01-08": {
+    "acc_0d": null,
+    "acc_3d": null,
+    "acc_7d": null,
+    "actual": "待定",
+    "pred_0d": "待定",
+    "pred_3d": "待定",
+    "pred_7d": "無",
+    "summary_0d": "",
+    "summary_3d": "",
+    "summary_7d": "天晴乾燥"
   }
 }
