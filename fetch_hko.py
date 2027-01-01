@@ -135,7 +135,7 @@ except Exception as e:
 # 2. 抓取昨日全日實際雨量（改用天文台純文字版 ryesctxt.htm + 日期防呆核對，門檻 >= 0.5 毫米）
 try:
     yes_dt = now - timedelta(days=1)
-    expected_date_pattern = rf"昨日\s*\(\s*{yes_dt.month}\s*月\s*{yes_dt.day}\s*日\s*\)"
+    expected_date_pattern = rf"昨日\s*\(\s*(?:{yes_dt.year}\s*年\s*)?{yes_dt.month}\s*月\s*{yes_dt.day}\s*日\s*\)"
 
     yeswx_url = "https://" + "www.hko.gov.hk/textonly/v2/pastwx/ryesctxt.htm"
     res = requests.get(yeswx_url, timeout=10)
