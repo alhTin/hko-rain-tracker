@@ -147,7 +147,7 @@ try:
     # 只檢查報告頭 300 個字內有否出現昨日日期（避免誤中內文其他日期）
     header_text = clean_text[:300]
     if re.search(date_pattern, header_text):
-        match = re.search(r"雨量\s*[：:]\s*([\d.]+|微量|無)", clean_text)
+        match = re.search(r"雨\s*量[^\d微無]{0,15}([\d.]+|微量|無)", clean_text)
         if match:
             val = match.group(1)
             print(f"成功抓到 {yesterday_str} 雨量：{val}")
