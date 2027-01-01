@@ -111,16 +111,22 @@ function getRecordForDate(ds) {
   return { prediction: "待定", actual: "待定", accurate: null, summary: "" };
 }
 
-// 計算某週（以週日日期為準）屬於當月真實月曆第幾週（第1至5/6週）
-function getMonthWeekLabel(sunStr) {
+// 計算某週（以週日日期為準）屬於當月真實月曆第幾週（若跨月且週日屬上月，於當月分頁顯示第1週）
+function getMonthWeekLabel(sunStr, targetMonthStr) {
+  if (targetMonthStr && sunStr.slice(0, 7) < targetMonthStr) {
+    return "第1週";
+  }
   var sun = new Date(sunStr + "T00:00:00");
   var firstDay = new Date(sun.getFullYear(), sun.getMonth(), 1).getDay();
   var weekOfMonth = Math.ceil((sun.getDate() + firstDay) / 7);
   return "第" + weekOfMonth + "週";
 }
 
-// 計算某週屬於當年（以週日所屬年份為準）第幾週（第1至52/53週）
-function getYearWeekLabel(sunStr) {
+// 計算某週屬於當年（以週日所屬年份為準）第幾週（若跨年且週日屬舊年，於當年分頁顯示第1週）
+function getYearWeekLabel(sunStr, targetYearStr) {
+  if (targetYearStr && sunStr.slice(0, 4) < targetYearStr) {
+    return "第1週";
+  }
   var sun = new Date(sunStr + "T00:00:00");
   var year = sun.getFullYear();
   var jan1 = new Date(year, 0, 1);
@@ -553,7 +559,7 @@ function selectView(type, value, label) {
       weeks.add(formatDate(getSunday(d)));
     });
     Array.from(weeks).sort().reverse().forEach(function(w) {
-      var cornerText = type === "month" ? getMonthWeekLabel(w) : getYearWeekLabel(w);
+      var cornerText = type === "month" ? getMonthWeekLabel(w, value) : getYearWeekLabel(w, value);
       main.appendChild(renderWeekBlock(w, false, cornerText));
     });
   }
