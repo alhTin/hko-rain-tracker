@@ -132,30 +132,34 @@ try:
 except Exception as e:
     print("抓取九天預報失敗:", e)
 
-# 2. 抓取昨日全日實際雨量（改用天文台純文字版 ryesctxt.htm + 日期防呆核對，門檻 >= 0.5 毫米）
+# 2. 抓取昨日全日實際雨量（自動編碼偵測 + 多格式日期比對 + 門檻 >= 0.5 毫米）
 try:
     yes_dt = now - timedelta(days=1)
-    expected_date_pattern = rf"昨日\s*\(\s*(?:{yes_dt.year}\s*年\s*)?{yes_dt.month}\s*月\s*{yes_dt.day}\s*日\s*\)"
+    # 兼容「1月1日」或「1 月 1 日」任何位置出現於報告前半段
+    date_pattern = rf"{yes_dt.month}\s*月\s*{yes_dt.day}\s*日"
 
-    yeswx_url = "https://" + "www.hko.gov.hk/textonly/v2/pastwx/ryesctxt.htm"
-    res = requests.get(yeswx_url, timeout=10)
-    res.encoding = "utf-8"
+    yeswx_url = "https://" + "www.hko.gov.hk" + "/textonly/v2/pastwx/ryesctxt.htm"
+    res = requests.get(yeswx_url, timeout=15)
+    res.encoding = res.apparent_encoding or "utf-8"
     clean_text = re.sub(r"<[^>]+>", " ", res.text)
     clean_text = re.sub(r"\s+", " ", clean_text)
 
-    # 先確認報告確屬「昨日」日期，防止天文台尚未更新時誤讀前日數據
-    if re.search(expected_date_pattern, clean_text):
+    # 只檢查報告頭 300 個字內有否出現昨日日期（避免誤中內文其他日期）
+    header_text = clean_text[:300]
+    if re.search(date_pattern, header_text):
         match = re.search(r"雨量\s*[：:]\s*([\d.]+|微量|無)", clean_text)
         if match:
             val = match.group(1)
+            print(f"成功抓到 {yesterday_str} 雨量：{val}")
             if val in ("微量", "無"):
                 actual_text = "無"
             else:
                 actual_text = "有" if float(val) >= 0.5 else "無"
         else:
+            print("找不到雨量數值，原文：", clean_text[:250])
             actual_text = "待定"
     else:
-        print("天文台昨日天氣報告尚未更新至昨日日期，留待下次補抓")
+        print("日期未吻合，報告開頭：", header_text)
         actual_text = "待定"
 except Exception as e:
     print("抓取昨日全日雨量失敗:", e)
