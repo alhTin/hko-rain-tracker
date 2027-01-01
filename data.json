@@ -144,10 +144,10 @@
     "summary_7d": "短暫時間有陽光，初時有一兩陣微雨"
   },
   "2027-01-01": {
-    "acc_0d": null,
-    "acc_3d": null,
-    "acc_7d": null,
-    "actual": "待定",
+    "acc_0d": false,
+    "acc_3d": true,
+    "acc_7d": true,
+    "actual": "無",
     "pred_0d": "有",
     "pred_3d": "無",
     "pred_7d": "無",
